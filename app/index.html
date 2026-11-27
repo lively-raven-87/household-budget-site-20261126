@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dana Rumah — Anggaran Keluarga, Rapi Tiap Bulan</title>
+<meta name="description" content="Dana Rumah membantu keluarga mencatat pemasukan dan pengeluaran, menjaga anggaran tiap kategori, dan menabung untuk tujuan bersama. Semua data tersimpan di peramban.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="shell head-row">
+    <a class="logo" href="#/overview">
+      <span class="logo-badge" aria-hidden="true">Rp</span>
+      <span class="logo-words"><b>Dana Rumah</b><i>Anggaran keluarga, rapi tiap bulan</i></span>
+    </a>
+    <nav class="site-nav" aria-label="Bagian situs">
+      <a href="#/overview" data-page="overview">Ringkasan</a>
+      <a href="#/tx" data-page="tx">Transaksi</a>
+      <a href="#/budgets" data-page="budgets">Anggaran</a>
+      <a href="#/goals" data-page="goals">Tujuan</a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+  <p class="month-note">Bulan berjalan: <b id="monthName">November 2026</b> · Angka tersimpan di peramban Anda dan tidak dikirim ke mana pun.</p>
+
+  <section id="page-overview" class="page" aria-label="Ringkasan">
+    <h1>Uang keluarga bulan ini, dalam satu layar</h1>
+    <p class="intro">Lihat pemasukan, pengeluaran, dan sisa anggaran — lalu ke mana tiap rupiah pergi, dan seberapa jauh tujuan menabung keluarga sudah tercapai.</p>
+
+    <div class="stat-grid">
+      <article class="tile"><h2>Pemasukan</h2><p class="amount" id="statIncome">Rp 0</p><p class="caption" id="statIncomeNote">Gaji bulan ini</p></article>
+      <article class="tile"><h2>Pengeluaran</h2><p class="amount" id="statSpent">Rp 0</p><p class="caption" id="statSpentNote">Dari total anggaran</p></article>
+      <article class="tile"><h2>Sisa anggaran</h2><p class="amount" id="statLeft">Rp 0</p><p class="caption" id="statLeftNote">Aman sampai akhir bulan</p></article>
+      <article class="tile"><h2>Ditabung</h2><p class="amount" id="statSaved">0%</p><p class="caption" id="statSavedNote">Dari pemasukan bulan ini</p></article>
+    </div>
+
+    <div class="box">
+      <div class="box-top"><h2>Pengeluaran tiap kategori</h2><span class="hint">Batang = sudah dipakai · garis hitam = batas anggaran</span></div>
+      <canvas id="spendChart" width="960" height="360" role="img" aria-label="Grafik batang pengeluaran setiap kategori dibandingkan dengan anggarannya"></canvas>
+      <p class="note-line" id="chartNote"></p>
+    </div>
+
+    <div class="split">
+      <div class="box">
+        <div class="box-top"><h2>Transaksi terakhir</h2><a href="#/tx">Semua transaksi →</a></div>
+        <ul class="rows" id="recentRows"></ul>
+      </div>
+      <div class="box">
+        <div class="box-top"><h2>Tujuan menabung</h2><a href="#/goals">Kelola tujuan →</a></div>
+        <ul class="rows" id="goalRows"></ul>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Tiga kebiasaan yang menghemat uang keluarga</h2>
+      <div class="tip-grid" id="tipGrid"></div>
+    </div>
+  </section>
+
+  <section id="page-tx" class="page" aria-label="Transaksi" hidden>
+    <h1>Transaksi</h1>
+    <p class="intro">Semua pemasukan dan pengeluaran bulan ini. Tambah yang baru, saring per kategori, atau hapus catatan yang keliru.</p>
+
+    <form id="txForm" class="box form-box">
+      <h2>Catat transaksi baru</h2>
+      <div class="fields">
+        <label>Tanggal<input type="date" id="fDate" required></label>
+        <label>Keterangan<input type="text" id="fNote" placeholder="cth. Belanja pasar mingguan" maxlength="80" required></label>
+        <label>Kategori<select id="fCat"></select></label>
+        <label>Jenis<select id="fType"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select></label>
+        <label>Jumlah (Rp)<input type="number" id="fAmount" min="1000" step="500" placeholder="50000" required></label>
+        <div class="actions">
+          <button type="submit" class="btn main">+ Tambah transaksi</button>
+          <button type="button" class="btn plain" id="resetBtn">Kembalikan data contoh</button>
+        </div>
+      </div>
+      <p class="msg" id="txMsg" role="status"></p>
+    </form>
+
+    <div class="box">
+      <div class="box-top">
+        <h2>Daftar transaksi</h2>
+        <label class="filter">Tampilkan: <select id="catFilter"><option value="all">Semua kategori</option></select></label>
+      </div>
+      <p class="summary-line" id="txTotals"></p>
+      <div class="scroll">
+        <table class="ledger">
+          <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="right">Jumlah</th><th></th></tr></thead>
+          <tbody id="txRows"></tbody>
+        </table>
+      </div>
+      <p class="note-line" id="txNone" hidden>Tidak ada transaksi pada saringan ini.</p>
+    </div>
+  </section>
+
+  <section id="page-budgets" class="page" aria-label="Anggaran" hidden>
+    <h1>Anggaran tiap kategori</h1>
+    <p class="intro">Setiap kategori punya batas bulanan. Ubah batasnya kapan saja — total anggaran dan sisa uang langsung ikut berubah.</p>
+    <p class="summary-line" id="budgetSummary"></p>
+    <div id="budgetRows" class="stack"></div>
+    <div class="box">
+      <h2>Membaca batang anggaran</h2>
+      <p>Hijau berarti masih dalam batas, kuning berarti sudah melewati 80% anggaran, merah berarti anggaran sudah terlampaui. Kalau satu kategori jebol, kurangi dari kategori lain supaya total bulan ini tetap aman.</p>
+    </div>
+  </section>
+
+  <section id="page-goals" class="page" aria-label="Tujuan menabung" hidden>
+    <h1>Tujuan menabung keluarga</h1>
+    <p class="intro">Tujuan besar terasa lebih ringan kalau dipecah dan dilacak kemajuannya. Tambah dana kapan saja, atau buat tujuan baru.</p>
+    <div id="goalCards" class="goal-grid"></div>
+
+    <form id="goalForm" class="box form-box">
+      <h2>Buat tujuan baru</h2>
+      <div class="fields">
+        <label>Nama tujuan<input type="text" id="gName" placeholder="cth. Dana pendidikan anak" maxlength="60" required></label>
+        <label>Target (Rp)<input type="number" id="gTarget" min="100000" step="50000" placeholder="5000000" required></label>
+        <label>Sudah terkumpul (Rp)<input type="number" id="gHave" min="0" step="50000" placeholder="0" value="0"></label>
+        <div class="actions"><button type="submit" class="btn main">+ Buat tujuan</button></div>
+      </div>
+      <p class="msg" id="goalMsg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="shell">
+    <p><b>Dana Rumah</b> — dibuat untuk keluarga Indonesia yang ingin uangnya tercatat rapi. Semua data hanya tersimpan di peramban Anda.</p>
+    <p class="small">Angka contoh adalah ilustrasi keluarga berpenghasilan Rp 12.500.000 per bulan. Ganti dengan angka keluarga Anda sendiri.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
